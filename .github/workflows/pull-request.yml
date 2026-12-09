@@ -1,0 +1,20 @@
+# Pull request: the checks of the title and the description of every pull request to main, from the shared workflows of
+# github-workflows.
+# git-workflow: the title is a Conventional Commit, because the squash turns it into the commit on main, and a breaking
+# change is marked both in the title and in the description.
+# It runs again when the title or the description changes (edited). The code checks are in Pull request code, so an
+# edit builds nothing. No concurrency: the check takes seconds, and a cancelled run of a required check blocks the
+# merge even when a newer run passed.
+name: Pull request
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  git-workflow:
+    uses: JorgeCostaMacia/github-workflows/.github/workflows/github-pull-request.yml@v4

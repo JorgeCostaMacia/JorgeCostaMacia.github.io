@@ -54,33 +54,33 @@ The same PNG is the repository's social preview on GitHub (Settings > General > 
 - Prettier at 120 columns, single quotes, `proseWrap: never`, with the Astro plugin. `pnpm format` before committing; `pnpm format:check` is in the gate.
 - `pnpm check` (`astro check`, strict TypeScript) and `pnpm build`.
 
-## CI / publishing
+## Always
 
-Two workflows:
+- **Workflow:** this repository follows `git-workflow` for every branch, pull request, release and tag. Every change enters `main` through a pull request, squashed, and release-please opens the release pull request whose merge tags the release and deploys the site.
+- **Push:** the settings deny `git push` to agents or make it ask first. If the push is denied, do every local step, then give the person the exact `git push` command.
+- **Commits:** with the identity that git already has for this repository, in the format of `git-commit`.
+- **Markdown:** every doc follows `markdown`, one paragraph per line, and its English follows `simplified-technical-english`.
+- **Checks before a pull request:** `pnpm format:check`, `pnpm check` and `pnpm build`.
 
-- `deploy.yml` — on `develop`, on a pull request and on `main` it runs install (frozen lockfile), `format:check`, `check` and `build`; on a push to `main` it also uploads `dist` and deploys it in the `github-pages` environment, so the repository's Deployments list every version linked to the site. Pages is set to build from GitHub Actions. It can also be run by hand (`workflow_dispatch`).
-- `release.yml` — the GitHub Release of each pushed `vX.Y.Z` tag, through the shared `github-release` of [github-workflows](https://github.com/JorgeCostaMacia/github-workflows) (`@v1`). There is no CHANGELOG: nobody consumes the site, so the notes are GitHub's generated ones.
+## CI and publishing
 
-The version is `version` in `package.json`, bumped on the release branch; a push to `main` publishes the site whatever it says.
+Three workflows, with the shared ones of [github-workflows](https://github.com/JorgeCostaMacia/github-workflows) (`@v4`). Every action is pinned by its commit SHA, with the version in a comment.
 
-## Branching — GitFlow
+- `pull-request.yml` — the check `git-workflow / Title`: the title of each pull request is a Conventional Commit, and a breaking change is marked in the title and in the description.
+- `pull-request-code.yml` — the check `Build`: install with the frozen lockfile, `format:check`, `check` and `build`.
+- `release.yml` — on each push to `main`, release-please keeps the release pull request up to date: the `CHANGELOG.md` entry and the `version` of `package.json`, from the Conventional Commits. It runs with the token of the App `jorgecostamacia-release`, from the `release` environment, so the release pull request runs its checks. When the owner merges it, the same run tags `vX.Y.Z`, creates its GitHub Release, builds the commit of the tag and deploys `dist` in the `github-pages` environment, so the repository's Deployments list every version linked to the site. A run by hand (`workflow_dispatch`) deploys the current `main` again with no release.
 
-Use the **`gitflow` skill** for any branch work. Work goes to `develop` through feature/bugfix branches (`--no-ff --no-edit`); `main` only receives a release or a hotfix, which bumps `package.json`'s `version` and is tagged `vX.Y.Z`, and every push to it publishes the site.
+A `feat` or a `fix` makes a release, and so a deploy. A `docs`, `ci`, `build` or `chore` change waits for the next release. Dependabot opens `fix(deps)` for the dependencies, which change the built site, `build(deps)` for the dev dependencies and `ci(deps)` for the actions.
 
-## Git etiquette
+## Skills
 
-- Commit under **your own identity** — don't hardcode anyone's name/email.
-- **No** `Co-Authored-By` / AI-assistant trailers in commits or messages.
-- Never `git push`: give the user the command.
+From the plugin marketplaces [agent-harness](https://github.com/JorgeCostaMacia/agent-harness) and [code-harness](https://github.com/JorgeCostaMacia/code-harness):
 
-## Relevant skills
-
-From `jorgecostamacia-agent-skills`:
-
+- **`git-workflow`**, **`git-commit`** and **`create-pull-request`** — branches, commits, pull request bodies and releases.
+- **`simplified-technical-english`** and **`markdown`** — every text and every `.md` here.
 - **`astro`** — how a static Astro site is built and served: configuration, URLs, styles, metadata, images and fonts.
-- **`pnpm`** — the toolchain and its supply-chain baseline, and the Prettier options every Node repo shares.
-- **`gitflow`** — all branch work.
-- **`code-style-md`** — how every `.md` here is written: one paragraph per line, never wrapped by hand.
+- **`build-node`** — the pnpm toolchain and its supply-chain baseline.
+- **`code-style-node`** — the Prettier options and the TypeScript style every Node repo shares.
 - **`solid`** — when the page grows into components.
 
 ## Build

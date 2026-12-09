@@ -1,15 +1,90 @@
-# Release: the GitHub Release of each vX.Y.Z tag the GitFlow finish pushes (the shared github-release). The site has
-# no CHANGELOG, so the notes are GitHub's generated ones. Deploy already published the site from main.
+# Release: on each push to main, release-please keeps the release pull request up to date: the CHANGELOG.md entry and
+# the version in package.json and .release-please-manifest.json, from the Conventional Commits since the last release.
+# When the owner merges it, the same run creates the tag vX.Y.Z and its GitHub Release, then builds the commit of the
+# tag and deploys it to GitHub Pages, in the github-pages environment, so the repository's Deployments list every
+# version, linked to the site.
+# A run by hand (workflow_dispatch) deploys the current main again, with no release: for example after a change of the
+# Pages settings.
+# release-please-config.json and .release-please-manifest.json are its configuration.
 name: Release
 
 on:
   push:
-    tags:
-      - 'v*.*.*'
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+# One run at a time, never cancelled once it starts: a cancelled run could create the tag of a release and stop before
+# its deploy. A run that waits is replaced by a newer one.
+concurrency:
+  group: release-${{ github.ref }}
 
 jobs:
-  release:
-    uses: JorgeCostaMacia/github-workflows/.github/workflows/github-release.yml@v3
+  release-please:
+    if: github.event_name == 'push'
+    uses: JorgeCostaMacia/github-workflows/.github/workflows/github-release-please.yml@v4
+    # The token of the App jorgecostamacia-release, from the environment release: the release pull request runs its
+    # checks.
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    with:
+      app: true
+    secrets: inherit
+
+  build:
+    needs: release-please
+    # always(): a run by hand skips release-please, and this job still runs.
+    if: always() && (needs.release-please.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The commit of the tag: the run that creates the release can be a newer push than the merge of the release pull
+      # request, when that merge waited and was replaced.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.sha || github.sha }}
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.x
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Check
+        run: pnpm check
+
+      - name: Build
+        run: pnpm build
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
