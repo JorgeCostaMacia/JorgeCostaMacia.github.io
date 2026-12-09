@@ -29,6 +29,10 @@ updates:
       prefix: fix
       prefix-development: build
       include: scope
+    # astro check does not support TypeScript 7 yet. Remove this when Astro supports it.
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
       dependencies:
         dependency-type: production
