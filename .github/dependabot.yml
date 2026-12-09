@@ -1,0 +1,38 @@
+# Dependabot: proposes updates as pull requests to main, one grouped pull request per ecosystem and week. The cooldown
+# keeps a 3-day wait, like the minimumReleaseAge of pnpm-workspace.yaml. The prefix makes each title a Conventional
+# Commit:
+# - `ci(deps): …` for the workflows, which change nothing on the site;
+# - `fix(deps): …` for the dependencies, which change the built site, so they make a release and a deploy;
+# - `build(deps): …` for the dev dependencies (the type check, the formatter), which make no release.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: fix
+      prefix-development: build
+      include: scope
+    groups:
+      dependencies:
+        dependency-type: production
+        patterns: ['*']
+      dev-dependencies:
+        dependency-type: development
+        patterns: ['*']

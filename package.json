@@ -3,7 +3,7 @@
   "type": "module",
   "version": "1.0.3",
   "private": true,
-  "packageManager": "pnpm@12.20.0",
+  "packageManager": "pnpm@12.27.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/llms.mjs",
@@ -24,12 +24,12 @@
     }
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.5",
-    "astro": "^7.4.0"
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.1",
     "typescript": "^6.0.3"
   }
