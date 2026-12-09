@@ -114,10 +114,17 @@ export const tools: Project[] = [
     },
   },
   {
-    name: 'skills',
-    icon: projectIcon('skills.svg'),
+    name: 'agent-harness',
+    icon: projectIcon('agent-harness.svg'),
     description:
-      'Agent skills for AI coding agents: GitFlow, SOLID, clean architecture, DDD, testing and .NET, as a Claude Code marketplace.',
-    repo: github('skills'),
+      'A Claude Code plugin marketplace for how agents work: git, pull requests, releases, plans, guards and writing rules.',
+    repo: github('agent-harness'),
+  },
+  {
+    name: 'code-harness',
+    icon: projectIcon('code-harness.svg'),
+    description:
+      'A Claude Code plugin marketplace for how agents write code: principles and stack conventions for .NET, Node and messaging.',
+    repo: github('code-harness'),
   },
 ];
