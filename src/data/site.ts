@@ -35,13 +35,16 @@ export const stack: [string, string][] = [
     'Design',
     'DDD, hexagonal / clean architecture, CQRS, event-driven systems, SOLID, TDD with xUnit and Testcontainers',
   ],
-  ['Backend', '.NET / C#, EF Core, PHP / Symfony, messaging (Kafka, RabbitMQ)'],
+  ['Backend', '.NET / C#, ASP.NET Core, EF Core, Quartz.NET, PHP / Symfony, messaging (Kafka, RabbitMQ)'],
   ['Identity', 'Keycloak, OAuth 2.0 / OpenID Connect, JWT'],
-  ['Frontend', 'JavaScript, TypeScript, HTML / CSS, Angular, Angular Material, Sass / SCSS'],
+  ['Frontend', 'JavaScript, TypeScript, HTML / CSS, Angular, Angular Material, Sass / SCSS, Astro'],
   ['Data', 'PostgreSQL, MySQL, data pipelines and warehousing'],
-  ['Ops', 'Linux, Docker, Kubernetes, Nginx / Apache, Git / GitFlow, CI/CD with GitHub Actions'],
-  ['Observability', 'Grafana, Prometheus, Loki'],
-  ['AI', 'agent-assisted development with Claude Code, authoring agent skills'],
+  [
+    'Ops',
+    'Linux, Docker, Kubernetes, Nginx / Apache, Git / GitFlow, release-please, CI/CD with reusable GitHub Actions workflows',
+  ],
+  ['Observability', 'Serilog, Grafana, Prometheus, Loki'],
+  ['AI', 'agent-assisted development with Claude Code: agent skills, hooks, permission rules and plugin marketplaces'],
 ];
 
 export const libraries: Project[] = [
@@ -64,7 +67,8 @@ export const libraries: Project[] = [
   {
     name: 'bus-kafka-dotnet',
     icon: projectIcon('bus-kafka-dotnet.svg'),
-    description: 'The command / event bus over Kafka, with Quartz-backed delayed retry and health checks.',
+    description:
+      'The command / event bus over Kafka, with Quartz-backed delayed retry, health checks and topic provisioning.',
     repo: github('bus-kafka-dotnet'),
     link: { label: 'NuGet', href: nuget('JorgeCostaMacia.Bus.Kafka') },
   },
@@ -79,7 +83,7 @@ export const libraries: Project[] = [
     name: 'http-dotnet',
     icon: projectIcon('http-dotnet.svg'),
     description:
-      'ASP.NET Core defaults: ProblemDetails with domain metadata, the exception handler, request logging, versioning, OpenAPI.',
+      'ASP.NET Core defaults: ProblemDetails with domain metadata, the exception handler, request logging, versioning, OpenAPI and forwarded headers.',
     repo: github('http-dotnet'),
     link: { label: 'NuGet', href: nuget('JorgeCostaMacia.Http') },
   },
@@ -87,7 +91,7 @@ export const libraries: Project[] = [
     name: 'quartz-dotnet',
     icon: projectIcon('quartz-dotnet.svg'),
     description:
-      'Quartz.NET extensions: job-execution trace correlation, clustered Postgres store defaults and Serilog listeners.',
+      'Quartz.NET extensions: job-execution trace correlation, the clustered Postgres store with its execution history, and Serilog listeners.',
     repo: github('quartz-dotnet'),
     link: { label: 'NuGet', href: nuget('JorgeCostaMacia.Quartz') },
   },
@@ -126,5 +130,19 @@ export const tools: Project[] = [
     description:
       'A Claude Code plugin marketplace for how agents write code: principles and stack conventions for .NET, Node and messaging.',
     repo: github('code-harness'),
+  },
+  {
+    name: 'agent-settings',
+    icon: projectIcon('agent-settings.svg'),
+    description:
+      'The reference permission rules for AI coding agents: the .claude/settings.json that every repository starts from.',
+    repo: github('agent-settings'),
+  },
+  {
+    name: 'github-workflows',
+    icon: projectIcon('github-workflows.svg'),
+    description:
+      'Reusable GitHub Actions workflows: build, test and pack of the .NET libraries, pull request checks and releases with release-please.',
+    repo: github('github-workflows'),
   },
 ];
